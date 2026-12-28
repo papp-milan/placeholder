@@ -76,6 +76,7 @@ export default function Radio() {
         onCanPlay={() => setIsLoading(false)}
         onPause={() => { setIsPlaying(false); if (!playRequestedRef.current) setIsLoading(false); }}
         onError={() => {
+          if (!playRequestedRef.current) return;
           if (streamIndex < selected.streams.length - 1) {
             setIsLoading(true);
             setStreamIndex((current) => current + 1);
