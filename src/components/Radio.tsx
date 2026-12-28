@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Disc3, ExternalLink, Headphones, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
+import { Disc3, ExternalLink, Headphones, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
   { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", url: "https://somafm.com/groovesalad/" },
@@ -12,7 +12,6 @@ const stations = [
 
 export default function Radio() {
   const [selected, setSelected] = useState(stations[0]);
-  const [volume, setVolume] = useState(72);
   const [tonearm, setTonearm] = useState(-28);
   const [opened, setOpened] = useState(false);
 
@@ -91,9 +90,8 @@ export default function Radio() {
             ))}
           </div>
           <div className="radio-controls">
-            <div className="radio-volume-head"><span><Volume2 size={15} /> VOLUME</span><strong>{volume}%</strong></div>
-            <input aria-label="Volume level" type="range" min="0" max="100" value={volume} onChange={(event) => setVolume(Number(event.target.value))} />
-            <div className="radio-volume-scale"><span>QUIET</span><span>LOUD</span></div>
+            <div className="radio-volume-head"><span><Volume2 size={15} /> PLAYER VOLUME</span><strong>SOMAFM</strong></div>
+            <p className="radio-volume-note">Adjust playback volume in the official SomaFM player after opening your station.</p>
           </div>
           <div className="radio-note"><Headphones size={17} /><p><strong>Good things take listening.</strong><br />Choose a station, then open its official SomaFM player to hear it.</p></div>
         </aside>
