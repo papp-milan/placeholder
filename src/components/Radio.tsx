@@ -3,17 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
-  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice5.somafm.com/groovesalad-128-mp3" },
-  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", stream: "https://ice5.somafm.com/dronezone-128-mp3" },
-  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", stream: "https://ice5.somafm.com/lush-128-mp3" },
-  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", stream: "https://ice5.somafm.com/defcon-128-mp3" },
-  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", stream: "https://ice5.somafm.com/secretagent-128-mp3" },
-  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", stream: "https://ice5.somafm.com/indiepop-128-mp3" },
+  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", streams: ["https://ice5.somafm.com/groovesalad-128-mp3", "https://ice6.somafm.com/groovesalad-128-mp3"] },
+  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", streams: ["https://ice5.somafm.com/dronezone-128-mp3", "https://ice6.somafm.com/dronezone-128-mp3"] },
+  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", streams: ["https://ice5.somafm.com/lush-128-mp3", "https://ice6.somafm.com/lush-128-mp3"] },
+  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", streams: ["https://ice5.somafm.com/defcon-128-mp3", "https://ice6.somafm.com/defcon-128-mp3"] },
+  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", streams: ["https://ice5.somafm.com/secretagent-128-mp3", "https://ice6.somafm.com/secretagent-128-mp3"] },
+  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", streams: ["https://ice5.somafm.com/indiepop-128-mp3", "https://ice6.somafm.com/indiepop-128-mp3"] },
 ];
 
 export default function Radio() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const playRequestedRef = useRef(false);
   const [selected, setSelected] = useState(stations[0]);
+  const [streamIndex, setStreamIndex] = useState(0);
   const [tonearm, setTonearm] = useState(-28);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,54 +28,64 @@ export default function Radio() {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !isPlaying) return;
+    if (!audio || !playRequestedRef.current) return;
     setIsLoading(true);
     setError("");
+    audio.load();
     audio.play().catch(() => {
-      setIsPlaying(false);
-      setIsLoading(false);
-      setError("This stream could not be started. Please try again.");
+      // The media element's onError handler performs server failover.
     });
-  }, [selected, isPlaying]);
+  }, [selected, streamIndex]);
 
   const togglePlayback = async () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (isPlaying) {
+    if (playRequestedRef.current || isPlaying) {
+      playRequestedRef.current = false;
       audio.pause();
       setIsPlaying(false);
       setIsLoading(false);
       return;
     }
+    playRequestedRef.current = true;
     setError("");
     setIsLoading(true);
     try {
       await audio.play();
     } catch {
-      setIsPlaying(false);
-      setIsLoading(false);
-      setError("This stream could not be started. Please try again.");
+      // The media element's onError handler performs server failover.
     }
   };
 
   const chooseStation = (station: typeof stations[number]) => {
     if (station.id === selected.id) return;
     setSelected(station);
+    setStreamIndex(0);
     setError("");
-    setIsLoading(isPlaying);
+    setIsLoading(playRequestedRef.current);
   };
 
   return (
     <div className="radio-page animate-in">
       <audio
         ref={audioRef}
-        src={selected.stream}
+        src={selected.streams[streamIndex]}
         preload="none"
         onPlaying={() => { setIsPlaying(true); setIsLoading(false); setError(""); }}
         onWaiting={() => setIsLoading(true)}
         onCanPlay={() => setIsLoading(false)}
-        onPause={() => { setIsPlaying(false); setIsLoading(false); }}
-        onError={() => { setIsPlaying(false); setIsLoading(false); setError("The stream is temporarily unavailable. Try another station or retry in a moment."); }}
+        onPause={() => { setIsPlaying(false); if (!playRequestedRef.current) setIsLoading(false); }}
+        onError={() => {
+          if (streamIndex < selected.streams.length - 1) {
+            setIsLoading(true);
+            setStreamIndex((current) => current + 1);
+            return;
+          }
+          playRequestedRef.current = false;
+          setIsPlaying(false);
+          setIsLoading(false);
+          setError("This station is temporarily unavailable on both SomaFM servers. Please retry in a moment.");
+        }}
       />
       <div className="radio-heading">
         <div>
@@ -118,7 +130,7 @@ export default function Radio() {
               <strong>{selected.name}</strong>
               <span>{selected.genre}</span>
             </div>
-            <button className="radio-play-button" type="button" onClick={togglePlayback} disabled={isLoading}>
+            <button className="radio-play-button" type="button" onClick={togglePlayback}>
               {isLoading ? <LoaderCircle size={16} className="radio-loader" /> : isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
               {isLoading ? "CONNECTING..." : isPlaying ? "PAUSE STREAM" : "PLAY STREAM"}
             </button>
