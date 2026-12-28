@@ -3,19 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
-  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", streams: ["https://ice1.somafm.com/groovesalad-128-mp3", "https://ice5.somafm.com/groovesalad-128-mp3", "https://ice6.somafm.com/groovesalad-128-mp3"] },
-  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", streams: ["https://ice1.somafm.com/dronezone-128-mp3", "https://ice5.somafm.com/dronezone-128-mp3", "https://ice6.somafm.com/dronezone-128-mp3"] },
-  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", streams: ["https://ice1.somafm.com/lush-128-mp3", "https://ice5.somafm.com/lush-128-mp3", "https://ice6.somafm.com/lush-128-mp3"] },
-  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", streams: ["https://ice1.somafm.com/defcon-128-mp3", "https://ice5.somafm.com/defcon-128-mp3", "https://ice6.somafm.com/defcon-128-mp3"] },
-  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", streams: ["https://ice1.somafm.com/secretagent-128-mp3", "https://ice5.somafm.com/secretagent-128-mp3", "https://ice6.somafm.com/secretagent-128-mp3"] },
-  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", streams: ["https://ice1.somafm.com/indiepop-128-mp3", "https://ice5.somafm.com/indiepop-128-mp3", "https://ice6.somafm.com/indiepop-128-mp3"] },
+  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice1.somafm.com/groovesalad-128-mp3" },
+  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", stream: "https://ice1.somafm.com/dronezone-128-mp3" },
+  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", stream: "https://ice1.somafm.com/lush-128-mp3" },
+  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", stream: "https://ice1.somafm.com/defcon-128-mp3" },
+  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", stream: "https://ice1.somafm.com/secretagent-128-mp3" },
+  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", stream: "https://ice1.somafm.com/indiepop-128-mp3" },
 ];
 
 export default function Radio() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const playRequestedRef = useRef(false);
   const [selected, setSelected] = useState(stations[0]);
-  const [streamIndex, setStreamIndex] = useState(0);
   const [tonearm, setTonearm] = useState(-28);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -26,16 +25,21 @@ export default function Radio() {
     if (audioRef.current) audioRef.current.volume = volume / 100;
   }, [volume]);
 
+  // Keep the dashboard's simple playback model: one direct stream per station.
+  // When changing stations during playback, play() starts the newly selected src.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !playRequestedRef.current) return;
     setIsLoading(true);
     setError("");
-    audio.load();
-    audio.play().catch(() => {
-      // The media element's onError handler performs server failover.
+    audio.play().catch((playError: unknown) => {
+      if (playError instanceof Error && playError.name === "AbortError") return;
+      playRequestedRef.current = false;
+      setIsPlaying(false);
+      setIsLoading(false);
+      setError(playError instanceof Error ? playError.message : "Audio playback failed.");
     });
-  }, [selected, streamIndex]);
+  }, [selected]);
 
   const togglePlayback = async () => {
     const audio = audioRef.current;
@@ -60,7 +64,6 @@ export default function Radio() {
   const chooseStation = (station: typeof stations[number]) => {
     if (station.id === selected.id) return;
     setSelected(station);
-    setStreamIndex(0);
     setError("");
     setIsLoading(playRequestedRef.current);
   };
@@ -69,24 +72,20 @@ export default function Radio() {
     <div className="radio-page animate-in">
       <audio
         ref={audioRef}
-        src={selected.streams[streamIndex]}
+        src={selected.stream}
         crossOrigin="anonymous"
         preload="none"
         onPlaying={() => { setIsPlaying(true); setIsLoading(false); setError(""); }}
         onWaiting={() => setIsLoading(true)}
         onCanPlay={() => setIsLoading(false)}
         onPause={() => { setIsPlaying(false); if (!playRequestedRef.current) setIsLoading(false); }}
-        onError={() => {
-          if (!playRequestedRef.current) return;
-          if (streamIndex < selected.streams.length - 1) {
-            setIsLoading(true);
-            setStreamIndex((current) => current + 1);
-            return;
-          }
+        onError={(event) => {
+          const mediaError = event.currentTarget.error;
+          console.error("Radio playback failed:", mediaError);
           playRequestedRef.current = false;
           setIsPlaying(false);
           setIsLoading(false);
-          setError("This station is temporarily unavailable on both SomaFM servers. Please retry in a moment.");
+          setError(`SomaFM stream unavailable (media error ${mediaError?.code ?? "unknown"}). Please retry.`);
         }}
       />
       <div className="radio-heading">
