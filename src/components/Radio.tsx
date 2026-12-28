@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
-  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice1.somafm.com/groovesalad-128-mp3" },
-  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", stream: "https://ice1.somafm.com/dronezone-128-mp3" },
-  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", stream: "https://ice1.somafm.com/lush-128-mp3" },
-  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", stream: "https://ice1.somafm.com/defcon-128-mp3" },
-  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", stream: "https://ice1.somafm.com/secretagent-128-mp3" },
-  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", stream: "https://ice1.somafm.com/indiepop-128-mp3" },
+  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice5.somafm.com/groovesalad-128-mp3" },
+  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", stream: "https://ice5.somafm.com/dronezone-128-mp3" },
+  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", stream: "https://ice5.somafm.com/lush-128-mp3" },
+  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", stream: "https://ice5.somafm.com/defcon-128-mp3" },
+  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", stream: "https://ice5.somafm.com/secretagent-128-mp3" },
+  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", stream: "https://ice5.somafm.com/indiepop-128-mp3" },
 ];
 
 export default function Radio() {
