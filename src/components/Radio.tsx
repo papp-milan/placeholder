@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
-  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice5.somafm.com/groovesalad-128-mp3" },
+  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", stream: "https://ice1.somafm.com/groovesalad-128-mp3" },
   { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", stream: "https://ice5.somafm.com/dronezone-128-mp3" },
   { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", stream: "https://ice5.somafm.com/lush-128-mp3" },
   { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", stream: "https://ice5.somafm.com/defcon-128-mp3" },
@@ -13,6 +13,8 @@ const stations = [
 
 export default function Radio() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
   const playRequestedRef = useRef(false);
   const [selected, setSelected] = useState(stations[0]);
   const [tonearm, setTonearm] = useState(-28);
@@ -41,6 +43,45 @@ export default function Radio() {
     });
   }, [selected]);
 
+  // Match the dashboard player: initialize the Web Audio analyser before playback.
+  // Playback remains available even if analyser setup is unsupported or fails.
+  const initializeAudioAnalyser = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    try {
+      if (!audioContextRef.current) {
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.78;
+        analyser.minDecibels = -85;
+        analyser.maxDecibels = -20;
+
+        const source = context.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(context.destination);
+
+        audioContextRef.current = context;
+        analyserRef.current = analyser;
+      }
+
+      if (audioContextRef.current.state !== "running") {
+        await audioContextRef.current.resume();
+      }
+    } catch (analyserError) {
+      console.warn("Audio analyser unavailable:", analyserError);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (audioContextRef.current) {
+        void audioContextRef.current.close();
+      }
+    };
+  }, []);
+
   const togglePlayback = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -55,6 +96,7 @@ export default function Radio() {
     setError("");
     setIsLoading(true);
     try {
+      await initializeAudioAnalyser();
       await audio.play();
     } catch (playError: unknown) {
       if (playError instanceof Error && playError.name === "AbortError") return;
