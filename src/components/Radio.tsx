@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
 const stations = [
-  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", streams: ["https://ice1.somafm.com/groovesalad-128-mp3", "https://ice5.somafm.com/groovesalad-128-mp3", "https://ice6.somafm.com/"] },
-  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", streams: ["https://ice1.somafm.com/dronezone-128-mp3", "https://ice5.somafm.com/dronezone-128-mp3", "https://ice6.somafm.com/"] },
-  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", streams: ["https://ice1.somafm.com/lush-128-mp3", "https://ice5.somafm.com/lush-128-mp3", "https://ice6.somafm.com/"] },
-  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", streams: ["https://ice1.somafm.com/defcon-128-mp3", "https://ice5.somafm.com/defcon-128-mp3", "https://ice6.somafm.com/"] },
-  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", streams: ["https://ice1.somafm.com/secretagent-128-mp3", "https://ice5.somafm.com/secretagent-128-mp3", "https://ice6.somafm.com/"] },
-  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", streams: ["https://ice1.somafm.com/indiepop-128-mp3", "https://ice5.somafm.com/indiepop-128-mp3", "https://ice6.somafm.com/"] },
+  { id: "groovesalad", name: "Groove Salad", genre: "DOWNTEMPO · CHILL", streams: ["https://ice1.somafm.com/groovesalad-128-mp3", "https://ice5.somafm.com/groovesalad-128-mp3", "https://ice6.somafm.com/groovesalad-128-mp3"] },
+  { id: "dronezone", name: "Drone Zone", genre: "AMBIENT · ATMOSPHERIC", streams: ["https://ice1.somafm.com/dronezone-128-mp3", "https://ice5.somafm.com/dronezone-128-mp3", "https://ice6.somafm.com/dronezone-128-mp3"] },
+  { id: "lush", name: "Lush", genre: "DREAM POP · INDIE", streams: ["https://ice1.somafm.com/lush-128-mp3", "https://ice5.somafm.com/lush-128-mp3", "https://ice6.somafm.com/lush-128-mp3"] },
+  { id: "defcon", name: "DEF CON Radio", genre: "ELECTRONIC · TECHNO", streams: ["https://ice1.somafm.com/defcon-128-mp3", "https://ice5.somafm.com/defcon-128-mp3", "https://ice6.somafm.com/defcon-128-mp3"] },
+  { id: "secretagent", name: "Secret Agent", genre: "SOUNDTRACK · LOUNGE", streams: ["https://ice1.somafm.com/secretagent-128-mp3", "https://ice5.somafm.com/secretagent-128-mp3", "https://ice6.somafm.com/secretagent-128-mp3"] },
+  { id: "indiepop", name: "Indie Pop Rocks!", genre: "INDIE · ALTERNATIVE", streams: ["https://ice1.somafm.com/indiepop-128-mp3", "https://ice5.somafm.com/indiepop-128-mp3", "https://ice6.somafm.com/indiepop-128-mp3"] },
 ];
 
 export default function Radio() {
