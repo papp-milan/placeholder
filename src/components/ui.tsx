@@ -10,7 +10,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const buttonStyles = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 active:scale-[.98]", {
+const buttonStyles = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold ui-button transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 active:scale-[.98]", {
   variants: { variant: { default:"bg-primary text-primary-foreground shadow-sm hover:brightness-110", secondary:"bg-secondary text-secondary-foreground hover:bg-secondary/80", outline:"border border-border bg-transparent text-foreground hover:bg-accent", ghost:"text-muted-foreground hover:bg-accent hover:text-foreground", destructive:"bg-destructive text-white hover:brightness-110" }, size: { default:"h-10 px-5", sm:"h-8 px-3 text-xs", lg:"h-12 px-7 text-base", icon:"size-10" } },
   defaultVariants: { variant:"default", size:"default" }
 });
@@ -18,7 +18,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<
 const Button = React.forwardRef<HTMLButtonElement,ButtonProps>(({className,variant,size,asChild,...props},ref) => { const C = asChild ? Slot : "button"; return <C ref={ref} className={cn(buttonStyles({variant,size,className}))} {...props}/>; });
 Button.displayName = "Button";
 
-const Card = ({className,...props}:React.HTMLAttributes<HTMLDivElement>) => <div className={cn("rounded-2xl border border-border bg-card text-card-foreground shadow-sm",className)} {...props}/>;
+const Card = ({className,...props}:React.HTMLAttributes<HTMLDivElement>) => <div className={cn("ui-card rounded-2xl border border-border bg-card text-card-foreground shadow-sm",className)} {...props}/>;
 const CardHeader = ({className,...props}:React.HTMLAttributes<HTMLDivElement>) => <div className={cn("flex flex-col gap-1.5 p-5",className)} {...props}/>;
 const CardTitle = ({className,...props}:React.HTMLAttributes<HTMLHeadingElement>) => <h3 className={cn("font-display text-base font-semibold tracking-tight",className)} {...props}/>;
 const CardDescription = ({className,...props}:React.HTMLAttributes<HTMLParagraphElement>) => <p className={cn("text-sm leading-relaxed text-muted-foreground",className)} {...props}/>;
