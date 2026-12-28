@@ -34,7 +34,7 @@ export default function Radio() {
     if (!audio || !playRequestedRef.current) return;
     setIsLoading(true);
     setError("");
-    audio.play().catch((playError: unknown) => {
+    void initializeAudioAnalyser().then(() => audio.play()).catch((playError: unknown) => {
       if (playError instanceof Error && playError.name === "AbortError") return;
       playRequestedRef.current = false;
       setIsPlaying(false);
@@ -118,8 +118,8 @@ export default function Radio() {
     <div className="radio-page animate-in">
       <audio
         ref={audioRef}
-        src={selected.stream}
         crossOrigin="anonymous"
+        src={selected.stream}
         preload="none"
         onPlaying={() => { setIsPlaying(true); setIsLoading(false); setError(""); }}
         onWaiting={() => setIsLoading(true)}
