@@ -1,3 +1,4 @@
+import "./radio.css";
 import { useEffect, useRef, useState } from "react";
 import { Disc3, Headphones, LoaderCircle, Pause, Play, Radio as RadioIcon, Volume2 } from "lucide-react";
 
@@ -46,7 +47,6 @@ export default function Radio() {
     }
     setError("");
     setIsLoading(true);
-    setIsPlaying(true);
     try {
       await audio.play();
     } catch {
