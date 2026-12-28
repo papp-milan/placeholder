@@ -56,8 +56,12 @@ export default function Radio() {
     setIsLoading(true);
     try {
       await audio.play();
-    } catch {
-      // The media element's onError handler performs server failover.
+    } catch (playError: unknown) {
+      if (playError instanceof Error && playError.name === "AbortError") return;
+      playRequestedRef.current = false;
+      setIsPlaying(false);
+      setIsLoading(false);
+      setError(playError instanceof Error ? playError.message : "Audio playback failed.");
     }
   };
 
