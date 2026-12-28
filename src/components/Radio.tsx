@@ -35,7 +35,7 @@ export default function Radio() {
             <span className="radio-live"><i /> {opened ? "PLAYER OPENED" : "READY TO TUNE"}</span>
           </div>
           <div className="radio-turntable">
-            <div className="radio-vinyl">
+            <div className={`radio-vinyl ${opened ? "is-playing" : ""}`}>
               <div className="radio-groove groove-one" />
               <div className="radio-groove groove-two" />
               <div className="radio-groove groove-three" />
