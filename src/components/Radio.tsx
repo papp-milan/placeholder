@@ -47,7 +47,7 @@ export default function Radio() {
               </div>
               <span className="radio-spindle" />
             </div>
-            <div className="radio-tonearm" style={{ transform: `rotate(${tonearm}deg)` }}>
+            <div className="radio-tonearm" style={{ transform: `rotate(${tonearm}deg)` }} onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)} onPointerMove={(event) => { if (event.buttons === 1) setTonearm((current) => Math.max(-38, Math.min(-8, current + (event.movementX - event.movementY) * 0.12))); }}>
               <span className="tonearm-pivot" />
               <span className="tonearm-bar" />
               <span className="tonearm-head" />
