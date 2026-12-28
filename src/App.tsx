@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, AudioWaveform, Bell, Blocks, Check, ChevronRight, Heart, Home, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sparkles, Sun, WandSparkles, Zap } from "lucide-react";
+import Radio from "@/components/Radio";
+import { ArrowRight, ArrowUpRight, AudioWaveform, Bell, Blocks, Check, ChevronRight, Disc3, Heart, Home, Menu, Moon, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sparkles, Sun, WandSparkles, Zap } from "lucide-react";
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Input, Progress, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui";
 
-type Page = "home" | "components";
-const nav = [{id:"home" as const,label:"Home",icon:Home},{id:"components" as const,label:"Components",icon:Blocks}];
+type Page = "home" | "components" | "radio";
+const nav = [{id:"home" as const,label:"Home",icon:Home},{id:"components" as const,label:"Components",icon:Blocks},{id:"radio" as const,label:"Radio",icon:Disc3}];
 
 export default function App() {
   const [page,setPage] = useState<Page>("home");
@@ -25,10 +26,10 @@ export default function App() {
     </aside>
     <div className={`min-h-screen transition-[padding] duration-300 ${collapsed?"lg:pl-[76px]":"lg:pl-[252px]"}`}>
       <header className="topbar sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-border px-5 backdrop-blur-xl sm:px-8">
-        <div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu className="size-5"/></Button>{collapsed&&<Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={()=>setCollapsed(false)} aria-label="Expand sidebar"><PanelLeftOpen className="size-4"/></Button>}<div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span>Workspace</span><ChevronRight className="size-3.5"/><span className="font-semibold text-foreground">{page==="home"?"Home":"Components"}</span></div><span className="font-display text-base font-bold sm:hidden">{page==="home"?"Home":"Components"}</span></div>
+        <div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu className="size-5"/></Button>{collapsed&&<Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={()=>setCollapsed(false)} aria-label="Expand sidebar"><PanelLeftOpen className="size-4"/></Button>}<div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span>Workspace</span><ChevronRight className="size-3.5"/><span className="font-semibold text-foreground">{page==="home"?"Home":page==="radio"?"Radio":"Components"}</span></div><span className="font-display text-base font-bold sm:hidden">{page==="home"?"Home":"Components"}</span></div>
         <div className="flex items-center gap-2"><div className="relative hidden w-52 md:block"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input placeholder="Search anything..." className="h-9 rounded-full pl-9 text-xs"/><kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border px-1.5 py-0.5 text-[9px] text-muted-foreground">⌘ K</kbd></div><Button variant="ghost" size="icon" className="relative size-9" aria-label="Notifications"><Bell className="size-[17px]"/><span className="absolute right-2 top-2 size-1.5 rounded-full bg-primary"/></Button><Button variant="outline" size="icon" className="size-9 rounded-full" onClick={()=>setDark(!dark)} aria-label={dark?"Switch to light mode":"Switch to dark mode"}>{dark?<Sun className="size-4"/>:<Moon className="size-4"/>}</Button></div>
       </header>
-      <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">{page==="home"?<Landing onExplore={()=>go("components")}/>:<Components/>}<footer className="mt-16 flex flex-col gap-3 border-t border-border pt-5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><span>© 2026 Goodstuff Studio. Made for the curious.</span><span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-emerald-400"/>All systems looking good</span></footer></main>
+      <main className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">{page==="home"?<Landing onExplore={()=>go("components")}/>:page==="radio"?<Radio/>:<Components/>}<footer className="mt-16 flex flex-col gap-3 border-t border-border pt-5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><span>© 2026 Goodstuff Studio. Made for the curious.</span><span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-emerald-400"/>All systems looking good</span></footer></main>
     </div>
   </div>;
 }
