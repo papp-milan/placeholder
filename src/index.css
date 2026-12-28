@@ -96,3 +96,6 @@ input[type=range]{accent-color:var(--primary)}
 @keyframes radio-spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){.radio-layout{grid-template-columns:1fr}.radio-deck{min-height:540px}.radio-side{padding-top:12px}.radio-note{margin-top:0}}
 @media(max-width:560px){.radio-heading{align-items:flex-start}.radio-official-link{padding:9px;font-size:8px}.radio-layout{padding-top:20px}.radio-deck{min-height:440px;padding:15px;box-shadow:5px 5px 0 var(--primary)}.radio-turntable{min-height:280px}.radio-vinyl{width:min(72%,300px)}.radio-tonearm{top:9%;right:7%;width:42%;height:66%}.radio-deck-bottom{align-items:flex-start;flex-direction:column}.radio-play-button{width:100%;justify-content:center}.radio-footer{flex-wrap:wrap;gap:12px}.radio-footer label{margin-left:0}.radio-footer-mark{margin-left:auto}.radio-footer input{flex:1;min-width:90px}}
+
+.radio-vinyl.is-playing{animation-play-state:running}
+.radio-volume-note{margin:13px 0 0;color:var(--muted-foreground);font-size:11px;line-height:1.6}
